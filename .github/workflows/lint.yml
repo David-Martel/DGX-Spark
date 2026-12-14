@@ -25,9 +25,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Push runs are keyed by SHA and never cancelled: a merge must not cancel the previous main run, which turns the main gate red.
 concurrency:
-  group: lint-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: lint-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   shellcheck:
